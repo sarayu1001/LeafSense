@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LeafSense Pro - Advanced Plant Analysis</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            color: #333;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .tech-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin: 10px 0;
+            text-align: center;
+        }
+        h1 { text-align: center; color: #2c3e50; }
+        .upload-area {
+            border: 3px dashed #3498db;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .camera-area {
+            border: 3px dashed #e74c3c;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            background: #f8f9fa;
+        }
+        .btn {
+            background: #3498db;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-camera {
+            background: #e74c3c;
+        }
+        .btn-analyze {
+            background: #27ae60;
+            width: 100%;
+            padding: 20px;
+            font-size: 18px;
+        }
+        .video-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-feed {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+        }
+        .capture-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+        }
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            background: #f8f9fa;
+            margin-right: 5px;
+            border-radius: 10px 10px 0 0;
+        }
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .camera-status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .camera-on { background: #d4edda; color: #155724; }
+        .camera-off { background: #f8d7da; color: #721c24; }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 LeafSense Pro</h1>
+        <div class="tech-badge">
+            🔬 HIGH-TECH ANALYSIS: Multi-Algorithm AI • Color Clustering • Texture Analysis
+        </div>
+        <p style="text-align: center;">Advanced AI-Powered Plant Disease Detection & Health Analysis</p>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('upload')">📁 Upload Image</div>
+            <div class="tab" onclick="switchTab('camera')">📷 Use Camera</div>
+        </div>
+        
+        <!-- UPLOAD TAB -->
+        <div id="upload-tab" class="tab-content active">
+            <h2>Upload Leaf Image</h2>
+            <p>Get comprehensive analysis using advanced computer vision algorithms</p>
+            
+            <form action="/predict" method="POST" enctype="multipart/form-data">
+                <div class="upload-area">
+                    <input type="file" name="file" accept="image/*" required style="margin-bottom: 20px;">
+                    <br>
+                    <span style="font-size: 48px;">🔬</span>
+                    <h3>Choose a leaf image for advanced analysis</h3>
+                    <p>Uses: Color Clustering • Texture Analysis • Pattern Recognition</p>
+                    <p>Supports JPG, PNG, JPEG (Max 16MB)</p>
+                </div>
+                <button type="submit" class="btn btn-analyze">🚀 Start Analysis</button>
+            </form>
+        </div>
+        
+        <!-- CAMERA TAB -->
+        <div id="camera-tab" class="tab-content">
+            <h2>Capture Leaf Image</h2>
+            <p>Use your camera for real-time analysis</p>
+            
+            <div class="camera-area">
+                <div id="cameraStatus" class="camera-status camera-off">
+                    Camera: Not Started
+                </div>
+                
+                <div class="loading" id="cameraLoading">
+                    <div class="spinner"></div>
+                    <p>Starting camera...</p>
+                </div>
+                
+                <div class="video-container">
+                    <img id="videoFeed" src="" class="video-feed" alt="Camera Feed" style="display: none;">
+                    <div id="cameraPlaceholder" style="color: white; text-align: center;">
+                        <span style="font-size: 48px;">📷</span>
+                        <p>Camera preview will appear here</p>
+                    </div>
+                </div>
+                
+                <div style="margin: 20px 0;">
+                    <button type="button" class="btn btn-camera" onclick="startCamera()" id="startBtn">Start Camera</button>
+                    <button type="button" class="btn" onclick="stopCamera()">Stop Camera</button>
+                    <button type="button" class="capture-btn" onclick="captureImage()" id="captureBtn" disabled>🔬 Capture & Analyze</button>
+                </div>
+                
+                <form id="cameraForm" action="/predict_camera" method="POST" style="display: none;">
+                    <input type="hidden" name="image_data" id="imageData">
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cameraActive = false;
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName !== 'camera' && cameraActive) {
+                stopCamera();
+            }
+        }
+
+        function startCamera() {
+            const videoFeed = document.getElementById('videoFeed');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            const status = document.getElementById('cameraStatus');
+            const captureBtn = document.getElementById('captureBtn');
+            const startBtn = document.getElementById('startBtn');
+            const loading = document.getElementById('cameraLoading');
+            
+            // Show loading
+            loading.style.display = 'block';
+            placeholder.style.display = 'none';
+            videoFeed.style.display = 'none';
+            startBtn.disabled = true;
+            
+            status.textContent = 'Camera: Starting...';
+            status.className = 'camera-status camera-on';
+            
+            videoFeed.src = '/video_feed?' + new Date().getTime();
+            
+            // Fast initialization with timeout
+            setTimeout(() => {
+                videoFeed.style.display = 'block';
+                loading.style.display = 'none';
+                
+                cameraActive = true;
+                captureBtn.disabled = false;
+                startBtn.disabled = false;
+                status.textContent = 'Camera: Live ✅';
+                console.log('Camera started successfully');
+            }, 800); // Reduced from 1000ms to 800ms
+        }
+
+        function stopCamera() {
+            const videoFeed = document.getElementById('videoFeed');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            const status = document.getElementById('cameraStatus');
+            const captureBtn = document.getElementById('captureBtn');
+            const loading = document.getElementById('cameraLoading');
+            
+            fetch('/stop_camera').catch(err => console.log('Stop camera request failed'));
+            
+            videoFeed.style.display = 'none';
+            videoFeed.src = '';
+            placeholder.style.display = 'block';
+            loading.style.display = 'none';
+            
+            status.textContent = 'Camera: Stopped';
+            status.className = 'camera-status camera-off';
+            captureBtn.disabled = true;
+            cameraActive = false;
+            
+            console.log('Camera stopped');
+        }
+
+        function captureImage() {
+            if (!cameraActive) {
+                alert('Please start the camera first!');
+                return;
+            }
+            
+            const videoFeed = document.getElementById('videoFeed');
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            
+            canvas.width = videoFeed.videoWidth || videoFeed.naturalWidth || 640;
+            canvas.height = videoFeed.videoHeight || videoFeed.naturalHeight || 480;
+            
+            context.drawImage(videoFeed, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL('image/jpeg', 0.8);
+            
+            const captureBtn = document.getElementById('captureBtn');
+            captureBtn.disabled = true;
+            captureBtn.textContent = '🔬 Analyzing...';
+            
+            document.getElementById('imageData').value = imageData;
+            document.getElementById('cameraForm').submit();
+        }
+
+        window.addEventListener('beforeunload', function() {
+            if (cameraActive) {
+                fetch('/stop_camera');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced Analysis Result - LeafSense Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            color: #333;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .result-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 5px solid #3498db;
+        }
+        .healthy { border-left-color: #27ae60; }
+        .unhealthy { border-left-color: #e74c3c; }
+        .urgency-badge {
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        .urgency-low { background: #27ae60; }
+        .urgency-medium { background: #f39c12; }
+        .urgency-high { background: #e74c3c; }
+        .urgency-critical { background: #c0392b; }
+        .tech-features {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .btn {
+            background: #3498db;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .ai-notice {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        .leaf-count {
+            background: #27ae60;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px 0;
+        }
+        .health-status-healthy { color: #27ae60; }
+        .health-status-unhealthy { color: #e74c3c; }
+        .image-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .analyzed-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 3px solid #e0e0e0;
+        }
+        .treatment-advice {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            white-space: pre-line;
+        }
+        .prevention-advice {
+            background: #d1ecf1;
+            border-left: 5px solid #17a2b8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            white-space: pre-line;
+        }
+        .nutrient-advice {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 Analysis Results</h1>
+        <a href="/" class="btn">← Back to Analyzer</a>
+        
+        <div class="tech-features">
+            🚀 HIGH-TECH ANALYSIS: 12+ Computer Vision Algorithms • Multi-Leaf Detection • Advanced Pattern Recognition
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
+            <div>
+                <!-- Image Display Section -->
+                <div class="image-container">
+    {% if filename %}
+        <h3>📷 Analyzed Image</h3>
+        <img src="{{ url_for('static', filename='uploads/' + filename) }}" 
+             alt="Analyzed Plant Image" 
+             class="analyzed-image">
+    {% else %}
+        <div style="background: #f8f9fa; padding: 40px; border-radius: 15px; text-align: center;">
+            <i class="fas fa-image" style="font-size: 48px; color: #bdc3c7;"></i>
+            <p style="color: #7f8c8d; margin-top: 10px;">No image available</p>
+        </div>
+    {% endif %}
+</div>
+                
+                <div class="leaf-count">
+                    📊 {{ result.leaf_count_info }}
+                </div>
+            </div>
+            <div>
+                <div class="result-card {% if result.health_status == 'healthy' %}healthy{% else %}unhealthy{% endif %}">
+                    <h3>Health Status</h3>
+                    <p style="font-size: 28px; font-weight: bold;" class="{% if result.health_status == 'healthy' %}health-status-healthy{% else %}health-status-unhealthy{% endif %}">
+                        {{ result.health_status.upper() }}
+                    </p>
+                    <p style="font-size: 18px;">AI Confidence: {{ (result.confidence * 100)|round(2) }}%</p>
+                    <div class="urgency-badge {% if result.urgency == 'Very Low' or result.urgency == 'Low' %}urgency-low{% elif result.urgency == 'Medium' %}urgency-medium{% elif result.urgency == 'High' or result.urgency == 'Medium-High' %}urgency-high{% else %}urgency-critical{% endif %}">
+                        Urgency Level: {{ result.urgency }}
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>🌿 Plant Identification</h3>
+                    <p style="font-size: 22px; font-weight: bold;">{{ result.plant_type }}</p>
+                    <p style="color: #7f8c8d;">AI-identified plant species</p>
+                </div>
+                
+                <div class="result-card">
+                    <h3>🦠 Disease Detection</h3>
+                  <p style="font-size: 20px; font-weight: bold;" class="{% if result.disease_type == 'Optimal Health' %}health-status-healthy{% else %}health-status-unhealthy{% endif %}">
+    {{ result.disease_type.upper() }}
+</p>
+                    </p>
+                    <p style="font-size: 16px; color: #7f8c8d;">
+                        {{ result.description }}
+                    </p>
+                </div>
+                
+                {% if result.nutrient_deficiency != 'None detected' %}
+                <div class="result-card">
+                    <h3>🔬 Nutrient Analysis</h3>
+                    <p style="font-size: 18px; font-weight: bold; color: #e74c3c;">
+                        Deficiency Detected: {{ result.nutrient_deficiency }}
+                    </p>
+                    <div class="nutrient-advice">
+                        <strong>Nutrient Advice:</strong><br>
+                        {{ result.nutrient_advice }}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="result-card">
+                    <h3>💊 Treatment Protocol</h3>
+                    <div class="treatment-advice">
+                        {{ result.treatment }}
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h3>🛡️ Prevention Strategy</h3>
+                    <div class="prevention-advice">
+                        {{ result.prevention }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="ai-notice">
+            🤖 LEAFSENSE AI ANALYSIS - Advanced computer vision providing specific plant health diagnosis and treatment recommendations
+        </div>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="/" class="btn" style="background: #27ae60;">🔬 Analyze Another Leaf</a>
+        </div>
+    </div>
+</body>
+</html>

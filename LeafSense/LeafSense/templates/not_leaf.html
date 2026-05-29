@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invalid Image - LeafSense Pro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            color: #333;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border: 3px solid #ffeaa7;
+            color: #856404;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .btn {
+            background: #3498db;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 LeafSense Pro</h1>
+        
+        <div class="warning-box">
+            <h2 style="color: #856404; margin-top: 0;">🚫 Not a Leaf Image</h2>
+            <p style="font-size: 18px; margin: 20px 0;">
+                Our ADVANCED AI analysis detected that this doesn't appear to be a leaf image.
+            </p>
+            <div style="margin: 30px 0;">
+                <img src="/static/uploads/{{ filename }}" style="width: 300px; border-radius: 10px; border: 3px solid #e74c3c;">
+            </div>
+            <p style="font-size: 16px;">
+                <strong>Please upload a clear image of a plant leaf for accurate analysis.</strong>
+            </p>
+            <p style="font-size: 14px; color: #666;">
+                🔍 Advanced Detection: Uses 12+ algorithms including color clustering, texture analysis, and shape recognition
+            </p>
+        </div>
+        
+        <div style="margin-top: 30px;">
+            <a href="/" class="btn" style="background: #27ae60;">📸 Upload a Leaf Image</a>
+        </div>
+    </div>
+</body>
+</html>
